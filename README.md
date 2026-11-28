@@ -6,36 +6,28 @@ Jednostrani, responzivni sajt (HTML5 + CSS3 + vanilla JavaScript, bez frameworka
 
 ```
 kavern-sajt/
-├── index.html        – sadržaj sajta
-├── style.css         – izgled (mobile-first)
-├── script.js         – sva logika + PODEŠAVANJA na vrhu fajla
-├── favicon.svg       – ikonica (logo)
-└── images/
-    ├── portali-hero.jpg       – hero pozadina + galerija
-    ├── portali-luk.jpg        – galerija
-    ├── restoran-dizalica.jpg  – kartica „Pranje portala na visini“ + galerija
-    ├── kauc-prepost-1.jpg     – Pre/Posle 1 (levo pre, desno posle) + galerija
-    ├── kauc-prepost-2.jpg     – Pre/Posle 2 (levo pre, desno posle) + galerija
-    ├── kauc-prepost-3.jpg     – Pre/Posle 3 (gore pre, dole posle)
-    ├── kauc-prepost-4.jpg     – Pre/Posle 4 (gore pre, dole posle)
-    └── o-nama-radnik.jpg      – sekcija „O nama“
+├── index.html            – sadržaj sajta
+├── style.css             – izgled (mobile-first)
+├── script.js             – sva logika + PODEŠAVANJA na vrhu fajla
+├── favicon.svg / favicon.ico / apple-touch-icon.png – ikonice
+├── images/               – 8 fotografija sajta
+├── deploy/               – .htaccess, robots.txt, sitemap.xml za hosting (kavern.rs)
+├── build.sh              – pravi paket za hosting (build/KAVERN-COMPLETE-DEPLOYMENT.zip)
+└── KAVERN-HOSTING-INSTRUCTIONS.md – uputstvo za postavljanje na Mint Hosting
 ```
 
-Referentne slike (mockup, letci sa cenama, liste majstorskih usluga) namerno **nisu** na sajtu, kako je i traženo.
+Slike: `portali-hero.jpg` (hero + galerija), `portali-luk.jpg` (galerija), `restoran-dizalica.jpg` (kartica „Pranje portala na visini“ + galerija), `kauc-prepost-1..4.jpg` (Pre/Posle; 1 i 2 su levo/desno, 3 i 4 gore/dole), `o-nama-radnik.jpg` (O nama).
 
-## Objavljivanje
+## Objavljivanje na kavern.rs
 
-**Netlify (najlakše):** otvorite <https://app.netlify.com/drop> i prevucite ceo folder `kavern-sajt`. Dobićete adresu odmah, a kasnije možete povezati svoj domen.
+1. Posle svake izmene pokrenite `bash build.sh`.
+2. Sadržaj foldera `build/package/website/` (ili `kavern-website-upload.zip`) ide u `public_html` na hostingu. Detaljno: `KAVERN-HOSTING-INSTRUCTIONS.md`.
 
-**GitHub Pages:** u repozitorijumu otvorite *Settings → Pages*, za *Source* izaberite granu (npr. `main`) i folder `/ (root)`, pa sačuvajte. Sajt će biti na `https://<korisnik>.github.io/kavern-sajt/`.
-
-Putanje do slika su relativne (`images/naziv.jpg`), pa sajt radi i na Netlify-ju i na GitHub Pages podadresi.
-
-Kada dobijete domen, u `index.html` upišite punu adresu slike u `og:image` (radi lepšeg prikaza linka na Viber-u, Facebook-u i drugde).
+Ako menjate malu skriptu u `<head>` fajla `index.html`, `build.sh` će javiti novi `sha256-…` broj koji treba upisati u `deploy/.htaccess` (red `Content-Security-Policy`), inače browser tu skriptu blokira.
 
 ## Izmene (sve na vrhu `script.js`)
 
-- **Telefon / WhatsApp / e-mail / radno vreme:** objekat `CONFIG`. Broj se menja na celom sajtu odjednom. (Broj je zbog Google-a upisan i u `index.html`, u bloku `application/ld+json`. Ako promenite broj, promenite ga i tamo.)
+- **Telefon / WhatsApp / e-mail / radno vreme:** objekat `CONFIG`. Broj se menja na celom sajtu odjednom. (Broj i mejl su zbog Google-a upisani i u `index.html`, u bloku `application/ld+json`. Ako ih promenite, promenite ih i tamo.)
 - **Cene nameštaja:** objekat `PRICES`. Cena može biti broj (`1200`), raspon (`[200, 300]`), početna cena (`{ od: 4500 }` → „od 4.500 din“) ili tekst (`'po dogovoru'`).
 - **Cene majstorskih usluga:** objekat `HANDYMAN_PRICES` (kategorije i stavke).
 - **Uključi/isključi „Majstorske usluge“:** `const SHOW_HANDYMAN = true;` → `false` uklanja i sekciju i stavku u meniju.

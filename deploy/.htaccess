@@ -1,0 +1,66 @@
+# =====================================================================
+#  KAVERN – čišćenje i održavanje  |  https://kavern.rs
+#  Apache / LiteSpeed konfiguracija za statički sajt (bez PHP-a i baze).
+#  Svaki blok je u <IfModule>, pa server bez nekog modula neće pasti.
+# =====================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ErrorDocument 404 /index.html
+
+AddType image/svg+xml .svg
+AddType image/x-icon .ico
+AddType application/xml .xml
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Provera SSL sertifikata (Let's Encrypt / AutoSSL) mora da radi preko http-a
+  RewriteCond %{REQUEST_URI} ^/\.well-known/ [NC]
+  RewriteRule ^ - [L]
+
+  # 1) Sve preko HTTPS-a, na adresu bez www:  https://kavern.rs
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://kavern.rs%{REQUEST_URI} [L,R=301]
+
+  # 2) www.kavern.rs  ->  kavern.rs
+  RewriteCond %{HTTP_HOST} ^www\.kavern\.rs$ [NC]
+  RewriteRule ^ https://kavern.rs%{REQUEST_URI} [L,R=301]
+
+  # 3) /index.html  ->  /   (jedna adresa za Google)
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [L,R=301]
+
+  # 4) Skriveni fajlovi (.htaccess, .git ...) nisu dostupni
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Dozvoljeno: sopstveni fajlovi, Google Fonts i jedna mala skripta iz <head> (sha256).
+  # Ako menjate tu skriptu u index.html, hash ispod mora da se ažurira (vidi uputstvo).
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-zEB+ywWt0wJY805z8s4WgbhGc8oObB90JeCgtH3VeKc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+
+  # HSTS: uključite tek kada HTTPS radi bez greške najmanje nekoliko dana (ukloniti # ispred reda)
+  # Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+
+  # Keš: HTML se uvek proverava, ostalo se čuva u browseru
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|svg|ico|webp)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript image/svg+xml image/x-icon
+</IfModule>
