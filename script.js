@@ -15,7 +15,7 @@ const CONFIG = {
   phoneDisplay: '069 200 6808',      // kako se broj prikazuje na sajtu
   phoneIntl: '+381692006808',        // za „tel:“ linkove (međunarodni format)
   whatsapp: '381692006808',          // za WhatsApp (bez + i bez razmaka)
-  email: 'kavern.ciscenje@gmail.com',
+  email: 'kavern.odrzavanje@gmail.com',
   area: 'Novi Sad i okolina',
   workingHours: 'Po dogovoru – pozovite nas', // npr. 'Pon–Sub: 08–20h'
 
